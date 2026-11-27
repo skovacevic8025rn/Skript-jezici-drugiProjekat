@@ -43,6 +43,8 @@ function logout() {
   gap: 1.5rem;
   padding: 1rem 2rem;
   background: #1e1f22;
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 1.1rem
 }
 .spacer {
   flex: 1;
