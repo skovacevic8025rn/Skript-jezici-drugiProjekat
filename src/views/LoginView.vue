@@ -9,28 +9,28 @@ const auth = useAuthStore()
 
 const username = ref('')
 const password = ref('')
-const submitted = ref(false)   // greške prikazujemo tek posle prvog klika na dugme
+const submitted = ref(false)   // greske prikazujemo tek posle prvog klika na dugme
 const loading = ref(false)
 const serverError = ref('')
 
 // validacija: username 2–32, password 8–128, oba required
 const usernameError = computed(() => {
-  if (!username.value) return 'Korisničko ime je obavezno.'
+  if (!username.value) return 'Username is required.'
   if (username.value.length < 2 || username.value.length > 32)
-    return 'Korisničko ime mora imati 2–32 karaktera.'
+    return 'Username must be 2–32 characters long.'
   return ''
 })
 const passwordError = computed(() => {
-  if (!password.value) return 'Lozinka je obavezna.'
+  if (!password.value) return 'Password is required.'
   if (password.value.length < 8 || password.value.length > 128)
-    return 'Lozinka mora imati 8–128 karaktera.'
+    return 'Password must be 8–128 characters long.'
   return ''
 })
 
 const ERRORS: Record<string, string> = {
-  INCORRECT_CREDENTIALS: 'Pogrešno korisničko ime ili lozinka.',
-  LOGGED_IN: 'Već ste prijavljeni.',
-  INVALID_DATA: 'Uneti podaci nisu ispravni.',
+  INCORRECT_CREDENTIALS: 'Incorrect username or password.',
+  LOGGED_IN: 'You are already logged in.',
+  INVALID_DATA: 'The entered data is not valid.',
 }
 
 async function submit() {
@@ -44,7 +44,7 @@ async function submit() {
     router.push('/')
   } catch (e) {
     const code = (e as Error).message
-    serverError.value = ERRORS[code] ?? 'Greška pri prijavi. Pokušajte ponovo.'
+    serverError.value = ERRORS[code] ?? 'Login failed. Please try again.'
   } finally {
     loading.value = false
   }
@@ -56,13 +56,13 @@ async function submit() {
     <h1>Login</h1>
     <form @submit.prevent="submit" novalidate>
       <label>
-        Korisničko ime
+        Username
         <input v-model="username" type="text" autocomplete="username" />
         <small v-if="submitted && usernameError" class="err">{{ usernameError }}</small>
       </label>
 
       <label>
-        Lozinka
+        Password
         <input v-model="password" type="password" autocomplete="current-password" />
         <small v-if="submitted && passwordError" class="err">{{ passwordError }}</small>
       </label>
@@ -70,7 +70,7 @@ async function submit() {
       <p v-if="serverError" class="err">{{ serverError }}</p>
 
       <button type="submit" :disabled="loading">
-        {{ loading ? 'Prijavljivanje…' : 'Prijavi se' }}
+        {{ loading ? 'Logging in…' : 'Log in' }}
       </button>
     </form>
   </div>

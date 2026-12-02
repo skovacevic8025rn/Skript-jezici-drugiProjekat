@@ -1,8 +1,8 @@
 <template>
   <main class="home">
     <h1>Pixel Art</h1>
-    <p>Crtaj piksel po piksel, zajedno sa drugima.</p>
-    <RouterLink to="/new" class="btn">Počni da crtaš</RouterLink>
+    <p>Draw pixel by pixel, together with others.</p>
+    <RouterLink to="/new" class="btn">Start drawing</RouterLink>
   </main>
 </template>
 

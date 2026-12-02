@@ -65,19 +65,19 @@ async function submit() {
     <h1>Register</h1>
     <form @submit.prevent="submit" novalidate>
       <label>
-        Korisničko ime
+        Username
         <input v-model="username" type="text" autocomplete="username" />
         <small v-if="submitted && usernameError" class="err">{{ usernameError }}</small>
       </label>
 
       <label>
-        Lozinka
+        Password
         <input v-model="password" type="password" autocomplete="new-password" />
         <small v-if="submitted && passwordError" class="err">{{ passwordError }}</small>
       </label>
 
       <label>
-        Ponovite lozinku
+        Re-enter
         <input v-model="confirmPassword" type="password" autocomplete="new-password" />
         <small v-if="submitted && confirmError" class="err">{{ confirmError }}</small>
       </label>
@@ -85,7 +85,7 @@ async function submit() {
       <p v-if="serverError" class="err">{{ serverError }}</p>
 
       <button type="submit" :disabled="loading">
-        {{ loading ? 'Kreiranje…' : 'Registruj se' }}
+        {{ loading ? 'Processing...' : 'Sign up' }}
       </button>
     </form>
   </div>

@@ -13,7 +13,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isLoggedIn = computed(() => !!token.value)
 
-  // poziva API, a na uspeh upiše sesiju u store i localStorage
+  // poziva API, a na uspeh upise sesiju u store i localStorage
   async function login(user: string, password: string) {
     const res = await apiLogin(user, password)
     token.value = res.token

@@ -16,6 +16,7 @@ const router = createRouter({
     { path: '/gallery/:id', name: 'image', component: ImageView },
     { path: '/new', name: 'draw', component: DrawView },
     { path: '/logout', name: 'logout', redirect: '/' },
+    { path: '/draw/:id', name: 'draw-existing', component: DrawView },
   ],
 })
 
