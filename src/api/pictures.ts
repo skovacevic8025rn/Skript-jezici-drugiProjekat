@@ -34,6 +34,13 @@ async function request<T>(path: string, method: string, body?: unknown, needsAut
   return data as T
 }
 
+// GET /pictures/ (ne traži token); opcioni filter po autoru
+export const listPictures = (params: { page: number; limit: number; author?: string }) => {
+  const q = new URLSearchParams({ page: String(params.page), limit: String(params.limit) })
+  if (params.author) q.set('author', params.author)
+  return request<{ pictures: Picture[]; total: number }>(`/pictures/?${q}`, 'GET')
+}
+
 // POST /pictures/ (traži token)
 export const createPicture = (name: string, picture_data: string[][]) =>
   request<{ picture_id: string }>('/pictures/', 'POST', { name, picture_data }, true)
@@ -45,3 +52,7 @@ export const getPicture = (id: string) =>
 // PATCH /pictures/:id (traži token; šaljemo samo ono što se menja)
 export const updatePicture = (id: string, body: { name?: string; picture_data?: string[][] }) =>
   request<{ failed: false }>(`/pictures/${id}`, 'PATCH', body, true)
+
+// DELETE /pictures/:id (traži token)
+export const deletePicture = (id: string) =>
+  request<{ failed: false }>(`/pictures/${id}`, 'DELETE', undefined, true)
