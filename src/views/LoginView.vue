@@ -11,10 +11,10 @@ const toast = useToastStore()
 
 const username = ref('')
 const password = ref('')
-const submitted = ref(false) // greške prikazujemo tek posle prvog klika na dugme
+const submitted = ref(false)
 const loading = ref(false)
 
-// validacija: username 2–32, password 8–128, oba required
+// validacija: username 2–32, password 8–128
 const usernameError = computed(() => {
   if (!username.value) return 'Username is required.'
   if (username.value.length < 2 || username.value.length > 32)
@@ -34,7 +34,7 @@ async function submit() {
 
   loading.value = true
   try {
-    await auth.login(username.value, password.value)
+    await auth.login(username.value, password.value) //submit poziva 
     toast.success(`Welcome back, ${auth.username}!`)
     router.push({ name: 'home' })
   } catch (e) {
