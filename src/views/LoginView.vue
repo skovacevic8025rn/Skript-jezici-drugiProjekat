@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { login } from '../api/auth'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
+import { errorMessage } from '../api/errors'
 
 const router = useRouter()
 const auth = useAuthStore()
+const toast = useToastStore()
 
 const username = ref('')
 const password = ref('')
-const submitted = ref(false)   // greske prikazujemo tek posle prvog klika na dugme
+const submitted = ref(false) // greške prikazujemo tek posle prvog klika na dugme
 const loading = ref(false)
-const serverError = ref('')
 
 // validacija: username 2–32, password 8–128, oba required
 const usernameError = computed(() => {
@@ -27,24 +28,17 @@ const passwordError = computed(() => {
   return ''
 })
 
-const ERRORS: Record<string, string> = {
-  INCORRECT_CREDENTIALS: 'Incorrect username or password.',
-  LOGGED_IN: 'You are already logged in.',
-  INVALID_DATA: 'The entered data is not valid.',
-}
-
 async function submit() {
   submitted.value = true
-  serverError.value = ''
   if (usernameError.value || passwordError.value) return
 
   loading.value = true
   try {
     await auth.login(username.value, password.value)
-    router.push('/')
+    toast.success(`Welcome back, ${auth.username}!`)
+    router.push({ name: 'home' })
   } catch (e) {
-    const code = (e as Error).message
-    serverError.value = ERRORS[code] ?? 'Login failed. Please try again.'
+    toast.error(errorMessage(e, 'Login failed. Please try again.'))
   } finally {
     loading.value = false
   }
@@ -52,46 +46,154 @@ async function submit() {
 </script>
 
 <template>
-  <div class="login">
-    <h1>Login</h1>
-    <form @submit.prevent="submit" novalidate>
-      <label>
-        Username
-        <input v-model="username" type="text" autocomplete="username" />
-        <small v-if="submitted && usernameError" class="err">{{ usernameError }}</small>
-      </label>
+  <div class="page">
+    <div class="card">
+      <h1>Welcome back</h1>
+      <p class="subtitle">Log in to save and edit your drawings.</p>
 
-      <label>
-        Password
-        <input v-model="password" type="password" autocomplete="current-password" />
-        <small v-if="submitted && passwordError" class="err">{{ passwordError }}</small>
-      </label>
+      <form @submit.prevent="submit" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            v-model="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Your username"
+            :class="{ invalid: submitted && usernameError }"
+          />
+          <small v-if="submitted && usernameError" class="err">{{ usernameError }}</small>
+        </div>
 
-      <p v-if="serverError" class="err">{{ serverError }}</p>
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            v-model="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Your password"
+            :class="{ invalid: submitted && passwordError }"
+          />
+          <small v-if="submitted && passwordError" class="err">{{ passwordError }}</small>
+        </div>
 
-      <button type="submit" :disabled="loading">
-        {{ loading ? 'Logging in…' : 'Log in' }}
-      </button>
-    </form>
+        <button type="submit" class="submit-btn" :disabled="loading">
+          {{ loading ? 'Logging in…' : 'Log in' }}
+        </button>
+      </form>
+
+      <p class="switch">
+        Don't have an account?
+        <RouterLink :to="{ name: 'register' }">Register</RouterLink>
+      </p>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.login {
-  max-width: 340px;
-  margin: 3rem auto;
+.page {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1rem;
 }
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  padding: 2rem;
+  background: #1e1f22;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+}
+.subtitle {
+  margin: 0 0 1.5rem;
+  color: #9a9ca3;
+  font-size: 0.95rem;
+}
+
 form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
 }
-label {
+
+.field {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.4rem;
 }
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b5b7bd;
+}
+
+input {
+  padding: 0.7rem 0.85rem;
+  background: #2b2d31;
+  border: 1px solid #3a3c42;
+  border-radius: 8px;
+  color: #e6e6e6;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input::placeholder {
+  color: #6d6f78;
+}
+input:focus {
+  border-color: #5865f2;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.25);
+}
+input.invalid {
+  border-color: #da373c;
+}
+
 .err {
   color: #ff7b7f;
+  font-size: 0.82rem;
+}
+
+.submit-btn {
+  margin-top: 0.4rem;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 8px;
+  background: #5865f2;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+.submit-btn:hover:not(:disabled) {
+  background: #4752c4;
+}
+.submit-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switch {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  color: #9a9ca3;
+  font-size: 0.9rem;
+}
+.switch a {
+  color: #8ea1ff;
+  text-decoration: none;
+}
+.switch a:hover {
+  text-decoration: underline;
 }
 </style>

@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
 
 const auth = useAuthStore()
+const toast = useToastStore()
 const router = useRouter()
 
 function logout() {
-  auth.logout()                    // brise token, korisnika i localStorage
+  auth.logout()                    // briše token, korisnika i localStorage
+  toast.success('You have been logged out.')
   router.push({ name: 'login' })   // vodi na login
 }
 </script>
@@ -57,6 +60,7 @@ function logout() {
   color: #fff;
 }
 
+/* korisničko ime: plava "značka" da se izdvoji od ostalih stavki */
 .user {
   padding: 0.25rem 0.8rem;
   background: rgba(88, 101, 242, 0.18);

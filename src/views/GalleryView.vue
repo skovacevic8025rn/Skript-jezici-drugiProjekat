@@ -5,29 +5,20 @@ import Thumbnail from '../components/Thumbnail.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { deletePicture, listPictures, updatePicture, type Picture } from '../api/pictures'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
+import { errorMessage } from '../api/errors'
 
 const PAGE_SIZE = 12 // API dozvoljava 1–25
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const toast = useToastStore()
 
 const pictures = ref<Picture[]>([])
 const total = ref(0)
 const loading = ref(false)
 const loadError = ref('')
-
-// feedback za rename/delete (prikazuje se na vrhu)
-const message = ref('')
-const messageIsError = ref(false)
-
-const ERRORS: Record<string, string> = {
-  NOT_AUTHENTICATED: 'You must be logged in to do that.',
-  NOT_YOURS: 'You can only change your own drawings.',
-  NO_SUCH_ENTITY: 'This drawing does not exist.',
-  INVALID_DATA: 'The entered data is not valid.',
-}
-const errorText = (e: unknown, fallback: string) => ERRORS[(e as Error).message] ?? fallback
 
 // strana i filter čitamo iz adrese: /gallery?page=2&author=<id>
 const page = computed(() => Math.max(1, parseInt(String(route.query.page ?? '1')) || 1))
@@ -51,7 +42,7 @@ async function load() {
     if (current !== requestCounter) return
     pictures.value = []
     total.value = 0
-    loadError.value = errorText(e, 'Failed to load drawings. Please try again.')
+    loadError.value = errorMessage(e, 'Failed to load drawings. Please try again.')
   } finally {
     if (current === requestCounter) loading.value = false
   }
@@ -100,11 +91,9 @@ async function saveRename(p: Picture) {
     await updatePicture(p.picture_id, { name: trimmed })
     p.name = trimmed
     editingId.value = null
-    messageIsError.value = false
-    message.value = 'Drawing renamed.'
+    toast.success('Drawing renamed.')
   } catch (e) {
-    messageIsError.value = true
-    message.value = errorText(e, 'Failed to rename the drawing.')
+    toast.error(errorMessage(e, 'Failed to rename the drawing.'))
   } finally {
     renaming.value = false
   }
@@ -120,15 +109,13 @@ async function confirmDelete() {
   try {
     await deletePicture(toDelete.value.picture_id)
     toDelete.value = null
-    messageIsError.value = false
-    message.value = 'Drawing deleted.'
+    toast.success('Drawing deleted.')
     // ako je obrisan poslednji crtež na strani, vrati se na prethodnu
     if (pictures.value.length === 1 && page.value > 1) goToPage(page.value - 1)
     else await load()
   } catch (e) {
     toDelete.value = null
-    messageIsError.value = true
-    message.value = errorText(e, 'Failed to delete the drawing.')
+    toast.error(errorMessage(e, 'Failed to delete the drawing.'))
   } finally {
     deleting.value = false
   }
@@ -149,8 +136,6 @@ const formatDate = (iso: string) =>
       </template>
       <button class="link-btn" @click="clearFilter">Show all</button>
     </p>
-
-    <p v-if="message" :class="messageIsError ? 'err' : 'ok'">{{ message }}</p>
 
     <p v-if="loading" class="status">Loading drawings…</p>
     <p v-else-if="loadError" class="status err">{{ loadError }}</p>
@@ -340,8 +325,5 @@ const formatDate = (iso: string) =>
 
 .err {
   color: #ff7b7f;
-}
-.ok {
-  color: #57f287;
 }
 </style>

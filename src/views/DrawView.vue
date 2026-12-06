@@ -6,36 +6,29 @@ import Canvas from '../components/Canvas.vue'
 import { createPicture, getPicture, updatePicture } from '../api/pictures'
 import { useDrawingStore } from '../stores/drawing'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
+import { errorMessage } from '../api/errors'
 
 const route = useRoute()
 const router = useRouter()
 const store = useDrawingStore()
 const auth = useAuthStore()
+const toast = useToastStore()
 
-// id crteza iz rute /draw/:id (undefined na /new)
+// id crteža iz rute /draw/:id (undefined na /new)
 const pictureId = computed(() => route.params.id as string | undefined)
 const isExisting = computed(() => !!pictureId.value)
 
-const name = ref('')            // ime za NOVI crtez (input)
-const pictureName = ref('')     // ime ucitanog crteza (prikaz)
+const name = ref('')            // ime za NOVI crtež (input)
+const pictureName = ref('')     // ime učitanog crteža (prikaz)
 const authorName = ref('')
 const loadingPicture = ref(false)
 const loadError = ref('')
 
 const nameError = ref('')
-const message = ref('')
-const messageIsError = ref(false)
 const saving = ref(false)
 
-const ERRORS: Record<string, string> = {
-  NOT_AUTHENTICATED: 'You must be logged in to save a drawing.',
-  NOT_YOURS: 'You can only save changes to your own drawings.',
-  NO_SUCH_ENTITY: 'This drawing does not exist.',
-  INVALID_DATA: 'The entered data is not valid.',
-  BAD_PICTURE_DATA: 'The drawing is not in a valid format.',
-}
-
-// reaguje na promenu rute: /new -> prazno platno, /draw/:id -> ucitaj crtez
+// reaguje na promenu rute: /new -> prazno platno, /draw/:id -> učitaj crtež
 watch(
   pictureId,
   async (id) => {
@@ -45,7 +38,6 @@ watch(
       name.value = ''
       pictureName.value = ''
       authorName.value = ''
-      message.value = ''
       nameError.value = ''
       return
     }
@@ -53,13 +45,12 @@ watch(
     loadingPicture.value = true
     try {
       const res = await getPicture(id)
-      if (pictureId.value !== id) return // korisnik je u međuvremenu otisao drugde
+      if (pictureId.value !== id) return // korisnik je u međuvremenu otišao drugde
       store.load(res.picture.picture_data)
       pictureName.value = res.picture.name
       authorName.value = res.picture.author.username
     } catch (e) {
-      const code = (e as Error).message
-      loadError.value = ERRORS[code] ?? 'Failed to load the drawing. Please try again.'
+      loadError.value = errorMessage(e, 'Failed to load the drawing. Please try again.')
     } finally {
       loadingPicture.value = false
     }
@@ -68,24 +59,21 @@ watch(
 )
 
 async function save() {
-  message.value = ''
   nameError.value = ''
 
   if (!auth.isLoggedIn) {
-    messageIsError.value = true
-    message.value = ERRORS.NOT_AUTHENTICATED!
+    toast.error('You must be logged in to save a drawing.')
     return
   }
 
   saving.value = true
   try {
     if (isExisting.value) {
-      // postojeci crtez -> samo PATCH sa novim stanjem platna
+      // postojeći crtež -> samo PATCH sa novim stanjem platna
       await updatePicture(pictureId.value!, { picture_data: store.grid })
-      messageIsError.value = false
-      message.value = 'Changes saved.'
+      toast.success('Changes saved.')
     } else {
-      // novi crtez -> ime ne sme biti prazno (API dozvoljava 1–40 karaktera)
+      // novi crtež -> ime ne sme biti prazno (API dozvoljava 1–40 karaktera)
       const trimmed = name.value.trim()
       if (!trimmed) {
         nameError.value = 'Drawing name must not be empty.'
@@ -96,15 +84,12 @@ async function save() {
         return
       }
       const res = await createPicture(trimmed, store.grid)
-      messageIsError.value = false
-      message.value = 'Drawing saved.'
-      // prebaci na stranu sacuvanog crteza, da sledeci Save radi PATCH
+      toast.success('Drawing saved.')
+      // prebaci na stranu sačuvanog crteža, da sledeći Save radi PATCH
       router.replace({ name: 'draw-existing', params: { id: res.picture_id } })
     }
   } catch (e) {
-    const code = (e as Error).message
-    messageIsError.value = true
-    message.value = ERRORS[code] ?? 'Failed to save the drawing. Please try again.'
+    toast.error(errorMessage(e, 'Failed to save the drawing. Please try again.'))
   } finally {
     saving.value = false
   }
@@ -123,14 +108,14 @@ async function save() {
     <ToolPanel />
 
     <div class="main">
-      <!-- ucitan crtez: prikazi ime i autora -->
+      <!-- učitan crtež: prikaži ime i autora -->
       <div v-if="isExisting" class="title">
         <h2>{{ pictureName }}</h2>
         <span class="author">by {{ authorName }}</span>
       </div>
 
       <div class="save-row">
-        <!-- ime se unosi samo za novi crtez -->
+        <!-- ime se unosi samo za novi crtež -->
         <input
           v-if="!isExisting"
           v-model="name"
@@ -144,7 +129,6 @@ async function save() {
         </button>
       </div>
       <small v-if="nameError" class="err">{{ nameError }}</small>
-      <small v-if="message" :class="messageIsError ? 'err' : 'ok'">{{ message }}</small>
 
       <Canvas />
     </div>
@@ -222,8 +206,5 @@ async function save() {
 
 .err {
   color: #ff7b7f;
-}
-.ok {
-  color: #57f287;
 }
 </style>
