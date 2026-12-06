@@ -1,6 +1,6 @@
 import { useAuthStore } from '../stores/auth'
 
-const BASE_URL = 'https://pixeldraw.cituljko.pp.ua/api'
+import { BASE_URL } from './auth'
 
 export interface Picture {
   picture_id: string

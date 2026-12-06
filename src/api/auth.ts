@@ -1,4 +1,4 @@
-const BASE_URL = 'https://pixeldraw.cituljko.pp.ua/api'
+export const BASE_URL = 'https://pixeldraw.cituljko.pp.ua/api'
 
 export async function login(username: string, password: string) {
   const res = await fetch(`${BASE_URL}/auth/login`, {

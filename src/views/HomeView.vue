@@ -2,7 +2,7 @@
   <main class="home">
     <h1>Pixel Art</h1>
     <p>Draw pixel by pixel, together with others.</p>
-    <RouterLink to="/new" class="btn">Start drawing</RouterLink>
+    <RouterLink :to="{ name: 'draw' }" class="btn">Start drawing</RouterLink>  
   </main>
 </template>
 
