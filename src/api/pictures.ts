@@ -11,7 +11,7 @@ export interface Picture {
   updated_at: string
 }
 
-// zajednička funkcija za sve zahteve oko crteža
+// zajednicka funkcija za sve zahteve oko crteza
 async function request<T>(path: string, method: string, body?: unknown, needsAuth = false): Promise<T> {
   const headers: Record<string, string> = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -34,25 +34,25 @@ async function request<T>(path: string, method: string, body?: unknown, needsAut
   return data as T
 }
 
-// GET /pictures/ (ne traži token); opcioni filter po autoru
+// GET /pictures/ (ne trazi token); opcioni filter po autoru
 export const listPictures = (params: { page: number; limit: number; author?: string }) => {
   const q = new URLSearchParams({ page: String(params.page), limit: String(params.limit) })
   if (params.author) q.set('author', params.author)
   return request<{ pictures: Picture[]; total: number }>(`/pictures/?${q}`, 'GET')
 }
 
-// POST /pictures/ (traži token)
+// POST /pictures/ (trazi token)
 export const createPicture = (name: string, picture_data: string[][]) =>
   request<{ picture_id: string }>('/pictures/', 'POST', { name, picture_data }, true)
 
-// GET /pictures/:id (ne traži token)
+// GET /pictures/:id (ne trazi token)
 export const getPicture = (id: string) =>
   request<{ picture: Picture }>(`/pictures/${id}`, 'GET')
 
-// PATCH /pictures/:id (traži token; šaljemo samo ono što se menja)
+// PATCH /pictures/:id (trazi token; saljemo samo ono što se menja)
 export const updatePicture = (id: string, body: { name?: string; picture_data?: string[][] }) =>
   request<{ failed: false }>(`/pictures/${id}`, 'PATCH', body, true)
 
-// DELETE /pictures/:id (traži token)
+// DELETE /pictures/:id (trazi token)
 export const deletePicture = (id: string) =>
   request<{ failed: false }>(`/pictures/${id}`, 'DELETE', undefined, true)

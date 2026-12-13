@@ -36,7 +36,7 @@ async function submit() {
   try {
     await auth.login(username.value, password.value) //submit poziva 
     toast.success(`Welcome back, ${auth.username}!`)
-    router.push({ name: 'home' })
+    router.push({ name: 'home' }) //
   } catch (e) {
     toast.error(errorMessage(e, 'Login failed. Please try again.'))
   } finally {

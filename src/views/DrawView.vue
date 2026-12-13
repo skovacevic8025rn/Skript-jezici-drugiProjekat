@@ -69,7 +69,7 @@ async function save() {
   saving.value = true
   try {
     if (isExisting.value) {
-      // postojeći crtež -> samo PATCH sa novim stanjem platna
+      // postojeći crtez -> samo PATCH sa novim stanjem platna
       await updatePicture(pictureId.value!, { picture_data: store.grid })
       toast.success('Changes saved.')
     } else {
