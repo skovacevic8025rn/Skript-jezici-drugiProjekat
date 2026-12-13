@@ -1,0 +1,14 @@
+{
+  "name": "pixel-art-backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/index.ts",
+    "start": "node --disable-warning=ExperimentalWarning src/index.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}
