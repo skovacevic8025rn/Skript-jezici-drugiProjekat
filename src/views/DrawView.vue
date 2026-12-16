@@ -8,6 +8,7 @@ import { useDrawingStore } from '../stores/drawing'
 import { useAuthStore } from '../stores/auth'
 import { useToastStore } from '../stores/toast'
 import { errorMessage } from '../api/errors'
+import { useCollab } from '../composables/useCollab'
 
 const route = useRoute()
 const router = useRouter()
@@ -57,6 +58,10 @@ watch(
   },
   { immediate: true },
 )
+
+// kolaborativno crtanje: samo na postojećem, učitanom crtežu
+const collabReady = computed(() => isExisting.value && !loadingPicture.value && !loadError.value)
+const { status: collabStatus, peerNames, cursors, sendCursor } = useCollab(pictureId, collabReady)
 
 async function save() {
   nameError.value = ''
@@ -130,7 +135,17 @@ async function save() {
       </div>
       <small v-if="nameError" class="err">{{ nameError }}</small>
 
-      <Canvas />
+      <!-- ko je još na ovom crtežu -->
+      <small v-if="isExisting && auth.isLoggedIn" class="collab">
+        <template v-if="collabStatus === 'connected'">
+          Live ·
+          {{ peerNames.length ? `also here: ${peerNames.join(', ')}` : 'you are the only one here' }}
+        </template>
+        <template v-else-if="collabStatus === 'connecting'">Connecting…</template>
+        <template v-else>Offline (live drawing unavailable)</template>
+      </small>
+
+      <Canvas :cursors="cursors" @cursor="sendCursor" />
     </div>
   </div>
 </template>
@@ -206,5 +221,8 @@ async function save() {
 
 .err {
   color: #ff7b7f;
+}
+.collab {
+  color: #9a9ca3;
 }
 </style>

@@ -1,4 +1,4 @@
-export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api'
+export const BASE_URL: string = import.meta.env.VITE_API_URL ?? '/api'
 
 export async function login(username: string, password: string) {
   const res = await fetch(`${BASE_URL}/auth/login`, {

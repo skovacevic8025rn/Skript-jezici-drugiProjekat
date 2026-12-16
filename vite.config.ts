@@ -15,4 +15,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    // zahteve na /api prosleđujemo lokalnom backendu
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
 })
